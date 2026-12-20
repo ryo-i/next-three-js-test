@@ -29,7 +29,7 @@ function notFound() {
             <p dangerouslySetInnerHTML={{ __html: pageText }}></p>
             <section>
                 <h2>Homeに戻る</h2>
-                <p>こちらからお戻りください→ <Link href="/"><a>Home</a></Link></p>
+                <p>こちらからお戻りください→ <Link href="/">Home</Link></p>
             </section>
             <Profile />
         </main>
