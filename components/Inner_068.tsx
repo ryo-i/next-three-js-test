@@ -365,8 +365,6 @@ function Inner() {
     };
 
     const getObjects = () => {
-      if (objects) return objects;
-
       let array = [];
       for (let i = 0; i < objectValue.length; i++) {
         array.push(makeInstance(geometry, objectValue[i]));
