@@ -17,3 +17,4 @@ Next.js環境でthree.jsが動くかテスト
 ## ドキュメント
 
 - [今後の予定](./docs/roadmap.md)
+- [Three.js の 2D 表現、PixiJS、p5.js](./docs/draw-libraries.md)
