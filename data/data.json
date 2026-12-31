@@ -532,6 +532,12 @@
             "title": "cannon-es-18: 衝突時に効果音を出す(Tone.js)",
             "text": "",
             "blog": ""
+        },
+        "test088": {
+            "id": "088",
+            "title": "時間で回す。点が円周を回る",
+            "text": "時間で増える角度 θ（ラジアン）から Math.cos / Math.sin を出し、Mesh.position の x・y に渡して点を円周上で回す。Three.js は +Y が上向きのため sin は反転しない。（参考：三角関数＞応用 1）",
+            "blog": ""
         }
     },
     "footer": {
