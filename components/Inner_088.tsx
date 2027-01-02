@@ -208,13 +208,13 @@ function Inner() {
     }
     figureElm.current.appendChild(renderer.domElement);
 
-    // カメラの作成（+Y を上向きにして XY 平面を正面から見る）
+    // カメラの作成（+Y を上向きにして、3D 空間と分かるよう少し斜めから XY 平面を見る）
     const fov = 35;
     const aspect = 1;
     const near = 0.1;
     const far = 100;
     const camera = new THREE.PerspectiveCamera(fov, aspect, near, far);
-    camera.position.set(0, 0, 5.2);
+    camera.position.set(2.5, 2.5, 5.0);
     cameraRef.current = camera;
 
     // 視点操作（マウス・タッチで 3D 回転できる）
