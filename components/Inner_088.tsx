@@ -4,7 +4,7 @@ import * as THREE from 'three/src/Three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
 
-// CSS in JS
+// スタイル（CSS in JS）
 const Figure = styled.figure`
   margin: 0;
   canvas {
@@ -77,6 +77,7 @@ const Frame = styled.div`
 `;
 
 
+// 2点を結ぶ線分を作成する
 const createSegment = (
   x1: number,
   y1: number,
@@ -92,6 +93,7 @@ const createSegment = (
   return new THREE.Line(geometry, material);
 };
 
+// 線分の端点座標を更新する
 const setSegment = (
   line: THREE.Line,
   x1: number,
@@ -106,6 +108,7 @@ const setSegment = (
   position.needsUpdate = true;
 };
 
+// 軸ラベル（X / Y）のスプライトを作成する
 const createLabelSprite = (text: string): THREE.Sprite => {
   const canvas = document.createElement('canvas');
   canvas.width = 64;
@@ -129,9 +132,10 @@ const createLabelSprite = (text: string): THREE.Sprite => {
 };
 
 
-// Component
+// コンポーネント
 function Inner() {
   const [canvasSize, setCanvasSize] = useState(0);
+  // 再生状態と1周の秒数（操作項目は三角関数＞応用 1 と共通）
   const [playing, setPlaying] = useState(true);
   const [secondsPerLap, setSecondsPerLap] = useState(6);
 
@@ -150,6 +154,7 @@ function Inner() {
   playingRef.current = playing;
   secondsPerLapRef.current = secondsPerLap;
 
+  // 画面幅に合わせてキャンバスサイズを決める（最大 900px）
   const changeCanvasSize = (canvasElmWidth: number) => {
     if (canvasElmWidth < 900) {
       setCanvasSize(canvasElmWidth);
@@ -158,6 +163,7 @@ function Inner() {
     }
   };
 
+  // 初回表示とウィンドウリサイズ時にキャンバスサイズを更新する
   useEffect(() => {
     const handleResize = () => {
       if (!figureElm.current) return;
@@ -171,6 +177,7 @@ function Inner() {
     };
   }, []);
 
+  // キャンバスサイズ変更をレンダラーとカメラに反映する
   useEffect(() => {
     if (rendererRef.current && cameraRef.current && canvasSize > 0) {
       rendererRef.current.setSize(canvasSize, canvasSize);
@@ -179,17 +186,18 @@ function Inner() {
     }
   }, [canvasSize]);
 
+  // Three.js の初期化・描画ループ・後処理
   useEffect(() => {
     if (!figureElm.current) return;
 
     const initialSize = Math.min(figureElm.current.clientWidth || 900, 900);
     const radius = 1;
 
-    // Scene
+    // シーンの作成
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0xeeeeee);
 
-    // Renderer
+    // レンダラーの作成
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(initialSize, initialSize);
@@ -200,7 +208,7 @@ function Inner() {
     }
     figureElm.current.appendChild(renderer.domElement);
 
-    // Camera (+Y up, looking at XY plane)
+    // カメラの作成（+Y を上向きにして XY 平面を正面から見る）
     const fov = 35;
     const aspect = 1;
     const near = 0.1;
@@ -209,19 +217,20 @@ function Inner() {
     camera.position.set(0, 0, 5.2);
     cameraRef.current = camera;
 
+    // 視点操作（マウス・タッチで 3D 回転できる）
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.target.set(0, 0, 0);
     controls.update();
 
-    // Light
+    // ライトの配置
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
     scene.add(ambientLight);
     const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
     directionalLight.position.set(2, 3, 5);
     scene.add(directionalLight);
 
-    // Unit circle
+    // 単位円の描画（半径 1 の円周を XY 平面に配置）
     const circleSegments = 128;
     const circlePositions = new Float32Array(circleSegments * 3);
     for (let i = 0; i < circleSegments; i++) {
@@ -236,7 +245,7 @@ function Inner() {
     const circleLine = new THREE.LineLoop(circleGeo, circleMat);
     scene.add(circleLine);
 
-    // Axes
+    // X 軸・Y 軸とラベルの配置
     const xAxis = createSegment(-1.25, 0, 1.25, 0, 0, 0x888888);
     const yAxis = createSegment(0, -1.25, 0, 1.25, 0, 0x888888);
     scene.add(xAxis, yAxis);
@@ -247,7 +256,7 @@ function Inner() {
     yLabel.position.set(0, 1.36, 0);
     scene.add(xLabel, yLabel);
 
-    // Projection and component lines
+    // 投影線と cos・sin・半径の線分を配置（z をわずかにずらして重なりによるちらつきを防ぐ）
     const projVertical = createSegment(1, 0, 1, 0, 0.001, 0x999999);
     const projHorizontal = createSegment(0, 0, 1, 0, 0.001, 0x999999);
     const cosLine = createSegment(0, 0, 1, 0, 0.002, 0x2b6cb0);
@@ -255,7 +264,7 @@ function Inner() {
     const radiusLine = createSegment(0, 0, 1, 0, 0.003, 0xa63744);
     scene.add(projVertical, projHorizontal, cosLine, sinLine, radiusLine);
 
-    // Center point & orbiting point
+    // 中心点と円周上を回る点の配置
     const pointMaterial = new THREE.MeshStandardMaterial({
       color: 0xa63744,
       roughness: 0.4,
@@ -269,14 +278,16 @@ function Inner() {
     const pointMesh = new THREE.Mesh(pointGeo, pointMaterial);
     scene.add(pointMesh);
 
+    // 角度から点の位置・補助線・左上の数値表示を更新する（式は三角関数＞応用 1 と共通）
     const updateVisual = (angleDeg: number) => {
+      // ラジアン変換と cos / sin の算出（三角関数＞応用 1 と共通）
       const rad = angleDeg * (Math.PI / 180);
       const cos = Math.cos(rad);
       const sin = Math.sin(rad);
       const x = cos * radius;
       const y = sin * radius;
 
-      // Three.js は上が +Y なので sin は反転しない
+      // Three.js は上が +Y なので sin は反転しない（p5.js では反転する）
       pointMesh.position.set(x, y, 0);
 
       setSegment(projVertical, x, 0, x, y, 0.001);
@@ -285,6 +296,7 @@ function Inner() {
       setSegment(sinLine, 0, 0, 0, y, 0.002);
       setSegment(radiusLine, 0, 0, x, y, 0.003);
 
+      // 数値表示を DOM に直接反映する（再レンダリングを避けるため）
       if (thetaElm.current) thetaElm.current.textContent = angleDeg.toFixed(1);
       if (radElm.current) radElm.current.textContent = rad.toFixed(4);
       if (cosElm.current) cosElm.current.textContent = cos.toFixed(4);
@@ -296,6 +308,7 @@ function Inner() {
     let frameId = 0;
     let lastTime = performance.now();
 
+    // アニメーションループ（経過時間 delta で角度を進める計算は三角関数＞応用 1 と共通）
     const animate = (now: number) => {
       const delta = (now - lastTime) / 1000;
       lastTime = now;
@@ -313,6 +326,7 @@ function Inner() {
 
     frameId = requestAnimationFrame(animate);
 
+    // アンマウント時にアニメーション停止とリソース解放を行う
     return () => {
       cancelAnimationFrame(frameId);
       controls.dispose();
@@ -341,7 +355,7 @@ function Inner() {
     };
   }, []);
 
-  // JSX
+  // 描画内容（再生・停止と1周にかかる時間の操作は三角関数＞応用 1 と共通）
   return (
     <Frame className="frame">
       <Figure ref={figureElm}></Figure>
